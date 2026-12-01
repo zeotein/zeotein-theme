@@ -95,3 +95,32 @@ Fix: use the existing menu-button layout up to 1199px. Add this CSS wherever the
   #header-component.zt-header.header .header__columns .header__icon--menu { justify-content: flex-start; padding-inline: 0; }
 }
 ```
+
+## 4. One reviews section on single-ingredient product pages
+
+Problem: the reviews section (`zt_pdp_reviews`) shows three store quote cards and then the Judge.me
+list right under it, so reviews appear twice. On pages with one product review (pumpkin seed protein)
+the list is a single review with a sort filter.
+
+Fix: `handoff/zt-reviews-one-section.liquid` (in this repo). Save it as
+`snippets/zt-reviews-one-section.liquid` and render it once on product pages, for example at the end
+of the `zt_pdp_reviews` section. What it does:
+
+- Puts this product's own Judge.me reviews (4 and 5 stars, read from the data Judge.me already loads
+  on the page) into the same purple cards, ahead of the store quote cards.
+- Turns the cards into one row that moves on its own every 4.5 seconds, pauses on hover or touch, and
+  can be swiped. It respects the reduced-motion setting.
+- Hides the Judge.me list behind one link under the row ("Write a review", or "See all N reviews or
+  write one"), so nothing is lost.
+- Only runs where both the quote cards and the Judge.me list exist. Blend pages are untouched.
+
+Tested by injecting it on the live pumpkin seed page at 1366px and 390px: 4 cards, auto-advance
+works, the link opens and closes the Judge.me list, no script errors.
+
+To give the row more to rotate through, add more store quote cards in the section. Two real verified
+5-star reviews that fit the copy rules (no health claims):
+
+- Josh Moon, Zeotein Vegan: "Great taste and mixes very well"
+- Elsie U., Zeotein Cacao: "I love knowing I'm getting a high quality protein without sugar and other
+  additives. I mix mine with coconut milk, a dash of cinnamon and couple drops peppermint oil. Drink it
+  warm. So yum!"

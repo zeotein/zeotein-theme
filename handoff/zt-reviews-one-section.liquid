@@ -1,0 +1,67 @@
+{% comment %}
+  One reviews section on product pages that show both the store quote cards and the Judge.me list.
+  Builds one row of cards: this product's own Judge.me reviews first (real, from the data Judge.me
+  already loads on the page), then the store quote cards. The row moves on its own and pauses when
+  touched or hovered. The full Judge.me list (and "Write a review") opens from a link underneath.
+{% endcomment %}
+<style>
+  .zt-pdp-reviews.zt-one .zt-store-revs__grid { display: flex !important; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 4px 2px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .zt-pdp-reviews.zt-one .zt-store-revs__grid::-webkit-scrollbar { display: none; }
+  .zt-pdp-reviews.zt-one .zt-store-rev { flex: 0 0 min(300px, 84%); scroll-snap-align: start; }
+  .zt-pdp-reviews.zt-one .zt-store-rev__quote { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+  .zt-pdp-reviews.zt-one .zt-one__tag { color: #1f8a8f; font-weight: 600; }
+  .zt-pdp-reviews.zt-one .zt-one__more { display: inline-block; margin: 6px 0 0; padding: 0; background: none; border: 0; font: inherit; font-size: 14px; font-weight: 600; color: #5F2D90; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .zt-pdp-reviews.zt-one:not(.zt-one--open) .zt-pdp-reviews__app { display: none; }
+</style>
+<script>
+  (function () {
+    function esc(s) { var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function build() {
+      var sec = document.querySelector('.zt-pdp-reviews');
+      if (!sec || sec.classList.contains('zt-one')) return true;
+      var grid = sec.querySelector('.zt-store-revs__grid');
+      var app = sec.querySelector('.zt-pdp-reviews__app');
+      if (!grid || !app) return true;
+      var data = window.jdgm && jdgm.data && jdgm.data.reviewWidget;
+      if (!data) return false;
+      var w = data[Object.keys(data)[0]] || {};
+      var revs = (w.reviews || []).filter(function (r) { return r.rating >= 4 && r.body && r.body.length > 15; });
+      var html = '';
+      revs.forEach(function (r) {
+        var stars = ''; for (var i = 0; i < r.rating; i++) stars += '★';
+        html += '<article class="zt-store-rev"><span class="zt-store-rev__mark" aria-hidden="true">“</span>' +
+          '<p class="zt-store-revs__stars" aria-label="' + r.rating + ' stars">' + stars + '</p>' +
+          '<p class="zt-store-rev__quote">' + esc(r.body) + '</p>' +
+          '<p class="zt-store-rev__who"><strong>' + esc(r.reviewer_name || 'Zeotein customer') + '</strong>' +
+          (r.verified_buyer ? ' <span class="zt-one__tag">Verified buyer</span>' : '') + '</p></article>';
+      });
+      grid.insertAdjacentHTML('afterbegin', html);
+      sec.classList.add('zt-one');
+      var total = w.number_of_reviews || revs.length;
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'zt-one__more';
+      btn.textContent = total > 1 ? 'See all ' + total + ' reviews or write one' : 'Write a review';
+      btn.addEventListener('click', function () {
+        var open = sec.classList.toggle('zt-one--open');
+        btn.textContent = open ? 'Hide reviews' : (total > 1 ? 'See all ' + total + ' reviews or write one' : 'Write a review');
+      });
+      grid.parentNode.appendChild(btn);
+      var paused = false;
+      ['pointerenter', 'touchstart', 'focusin'].forEach(function (e) { grid.addEventListener(e, function () { paused = true; }, { passive: true }); });
+      ['pointerleave', 'focusout'].forEach(function (e) { grid.addEventListener(e, function () { paused = false; }); });
+      grid.addEventListener('touchend', function () { setTimeout(function () { paused = false; }, 6000); }, { passive: true });
+      if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        setInterval(function () {
+          if (paused || grid.scrollWidth <= grid.clientWidth + 4) return;
+          var card = grid.querySelector('.zt-store-rev'); if (!card) return;
+          var step = card.offsetWidth + 16;
+          var atEnd = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 8;
+          grid.scrollTo({ left: atEnd ? 0 : grid.scrollLeft + step, behavior: 'smooth' });
+        }, 4500);
+      }
+      return true;
+    }
+    function start() { var n = 0; var t = setInterval(function () { if (build() || ++n > 30) clearInterval(t); }, 400); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  })();
+</script>
