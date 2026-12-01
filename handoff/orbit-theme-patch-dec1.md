@@ -64,3 +64,34 @@ it on 7-day pages is `#MainContent .product__info-container:has(.zt-7d--pdp) .zt
 ## Check after
 - `/products/30-day-cacao-bulk-bag-black-friday` and `/products/30-day-cacao-stick-packs-black-friday` land on `/pages/shop-cacao`.
 - 30 stick pack pages say "first box"; 7 stick pack pages show the line and say "first pack"; bag page still says "first bag".
+
+## 3. iPad header: menu overlaps the search, account and cart icons
+
+Cause: the full menu shows from 750px up, but it needs about 1200px to fit beside the icons.
+Between 750px and 1199px (every iPad, portrait and landscape) the last menu items sit under the icons.
+
+Fix: use the existing menu-button layout up to 1199px. Add this CSS wherever the `zt-header` styles live
+(or in any stylesheet/snippet loaded on every page). Tested against the live site at 768, 834, 1024,
+1180, 1199 and 1200px wide, including opening the menu drawer.
+
+```css
+/* Tablet header (750px to 1199px): the full menu does not fit beside the icons, so use the menu button layout */
+@media screen and (min-width: 750px) and (max-width: 1199px) {
+  #header-component.zt-header.header .header__column { display: contents !important; }
+  #header-component.zt-header.header .header__drawer { display: flex !important; grid-area: menu; justify-self: start; }
+  #header-component.zt-header.header .header-menu,
+  #header-component.zt-header.header .dropdown-localization,
+  #header-component.zt-header.header .header__columns .search-action--hidden-on-menu { display: none !important; }
+  #header-component.zt-header.header .header__columns {
+    min-height: 64px; padding-inline: 24px; align-items: center; justify-content: stretch; column-gap: 8px;
+    grid-template-columns: 40px auto minmax(16px, 1fr) 40px 40px 40px !important;
+    grid-template-areas: "menu logo . search account cart" !important;
+  }
+  #header-component.zt-header.header .header__columns .header-logo { grid-area: logo; justify-self: start; margin: 0 8px 0 0; max-width: none; }
+  #header-component.zt-header.header .header__columns .search-action--hidden-on-drawer { grid-area: search; justify-self: center; display: flex; }
+  #header-component.zt-header.header .header__columns .account-button { display: inline-flex; grid-area: account; justify-self: center; }
+  #header-component.zt-header.header .header__columns a.action__cart,
+  #header-component.zt-header.header .header__columns [data-testid="cart-drawer-trigger"] { grid-area: cart; justify-self: center; }
+  #header-component.zt-header.header .header__columns .header__icon--menu { justify-content: flex-start; padding-inline: 0; }
+}
+```
